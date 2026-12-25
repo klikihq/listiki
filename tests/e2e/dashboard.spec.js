@@ -151,3 +151,38 @@ test.describe('with the full list', () => {
     expect(page.problems).toEqual([]);
   });
 });
+
+test.describe('before the user agrees', () => {
+  test.use({ agree: false, starter: { products: [{ name: 'Fernwick Notes', url: 'https://fernwick.example/' }] } });
+  test('nothing is opened or filled, and the question cannot be dismissed', async ({ page, context, worker }) => {
+    const consent = page.locator('#consent');
+    await expect(consent).toBeVisible();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+    await expect(consent).toBeVisible();
+    const before = await openTabCount(page);
+    const answer = await page.evaluate(async () => {
+      const { products } = await chrome.storage.local.get('products');
+      return chrome.runtime.sendMessage({ type: 'launch', productId: products[0].id });
+    });
+    expect(answer.error).toContain('Agree');
+    expect(await openTabCount(page)).toBe(before);
+
+    const tab = await context.newPage();
+    await tab.goto('https://fazier.com/submit');
+    const fill = () => worker.evaluate(async () => {
+      const [target] = await chrome.tabs.query({ url: 'https://fazier.com/*' });
+      chrome.contextMenus.onClicked.dispatch({ menuItemId: 'fill', frameId: 0, pageUrl: target.url }, target);
+    });
+    await fill();
+    await tab.waitForTimeout(500);
+    await expect(tab.locator('#site')).toHaveValue('');
+
+    await page.getByRole('button', { name: 'Agree and continue' }).click();
+    await expect(consent).toBeHidden();
+    await page.reload();
+    await page.locator('#rows tr').first().waitFor();
+    await expect(consent).toBeHidden();
+    await fill();
+    await expect(tab.locator('#site')).toHaveValue('https://fernwick.example/');
+  });
+});

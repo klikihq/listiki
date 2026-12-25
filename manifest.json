@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Listiki",
-  "description": "Open source directory launcher. Fills launch directory forms with your product. You review and submit.",
+  "description": "Fills launch directory forms with your saved product details and tracks each listing. You review and submit. Open source.",
   "version": "0.1.0",
   "minimum_chrome_version": "116",
   "icons": {

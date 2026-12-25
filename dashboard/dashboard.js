@@ -1,4 +1,4 @@
-import { APP_NAME, APP_SUBTITLE } from '../core/config.js';
+import { APP_NAME, APP_SUBTITLE, PRIVACY_URL } from '../core/config.js';
 import { chromeStore } from '../core/storage.js';
 import { addProduct, initProducts } from '../core/products.js';
 import { byId, el, toast } from './dom.js';
@@ -64,6 +64,18 @@ byId('product-add').addEventListener('click', async () => {
   await flushProduct();
   await addProduct(store);
   showTab('product');
+});
+
+// Nothing can be entered or filled until the user agrees. background.js checks this too.
+byId('privacy-link').href = PRIVACY_URL;
+const consent = byId('consent');
+if (!await store.get('agreedAt')) consent.showModal();
+consent.addEventListener('close', async () => {
+  if (!await store.get('agreedAt')) consent.showModal(); // closed with Escape
+});
+byId('agree').addEventListener('click', async () => {
+  await store.set('agreedAt', new Date().toISOString());
+  consent.close();
 });
 
 app.builtIn = await loadJson('data/directories.json');

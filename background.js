@@ -44,6 +44,7 @@ async function pruneTabs() {
 
 // Decides what to open itself, so the 10-tab limit holds whoever asks.
 async function launch(productId) {
+  if (!await store.get('agreedAt')) throw new Error('Agree to how your details are used first.');
   const slots = freeSlots(await pruneTabs());
   const directories = await loadDirectories();
   const product = (await store.get('products', [])).find((item) => item.id === productId);
@@ -67,6 +68,7 @@ async function launch(productId) {
 const FILES = ['safety', 'fit-text', 'detect', 'fill', 'panel', 'main'].map((name) => `content/${name}.js`);
 
 async function inject(tabId, options, frameId = 0) {
+  if (!await store.get('agreedAt')) throw new Error('The user has not agreed yet.');
   const target = { tabId, frameIds: [frameId] };
   await chrome.scripting.insertCSS({ target, files: ['content/page.css'] });
   await chrome.scripting.executeScript({ target, files: FILES });
@@ -118,6 +120,7 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
+    if (!await store.get('agreedAt')) return openDashboard();
     if (await fillLaunched(tab.id, { loose: true })) return;
     const products = await store.get('products', []);
     const activeId = await store.get('activeProductId');

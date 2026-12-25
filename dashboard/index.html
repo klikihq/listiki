@@ -9,7 +9,7 @@
 </head>
 <body>
   <header class="top">
-    <img src="../icons/icon-128.png" alt="" width="36" height="36">
+    <img src="../icons/icon.svg" alt="" width="36" height="36">
     <div class="brand"><h1 id="app-name"></h1><p id="app-subtitle"></p></div>
     <label class="switcher">Product <select id="product-switch"></select></label>
     <button id="product-add" type="button">New product</button>
@@ -69,6 +69,18 @@
         <button class="primary" type="submit">Add</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="consent" aria-labelledby="consent-title">
+    <h2 id="consent-title">Before you start</h2>
+    <p>You can save product and contact details here, such as a name, email, city, social links and images.</p>
+    <ul>
+      <li>They are stored in this browser. Nothing is sent to the makers of this extension.</li>
+      <li>When you press Launch, or right-click a page and choose to fill it, they are typed into the form on that website. That website can read them, even before you submit.</li>
+      <li>To find the right fields, the form on the page is read. It is not saved or sent.</li>
+    </ul>
+    <p><a id="privacy-link" target="_blank" rel="noreferrer">Privacy policy</a></p>
+    <div class="actions"><button id="agree" class="primary" type="button">Agree and continue</button></div>
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>

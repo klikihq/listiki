@@ -2,6 +2,7 @@
 // cannot read a constant from there; tests/unit checks that the two match.
 export const APP_NAME = 'Listiki';
 export const APP_SUBTITLE = 'Open source directory launcher';
+export const PRIVACY_URL = 'https://github.com/klikihq/listiki/blob/main/PRIVACY.md';
 
 export const MAX_OPEN_TABS = 10;
 export const VERSION_COUNT = 4;

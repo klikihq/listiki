@@ -89,6 +89,8 @@ dialog { width: min(440px, 92vw); border: 1px solid var(--line); border-radius: 
 dialog::backdrop { background: #0007; }
 dialog h2 { font-size: 18px; margin-bottom: 14px; }
 dialog .field { margin-bottom: 12px; }
+dialog ul { margin: 12px 0; padding-left: 20px; }
+dialog li { margin-bottom: 8px; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 11px 18px; border-radius: 10px; background: var(--ink); color: var(--paper); opacity: 0; visibility: hidden; transition: opacity .15s; max-width: 90vw; }

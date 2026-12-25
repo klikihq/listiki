@@ -1,4 +1,4 @@
-<img src="icons/icon-128.png" alt="" width="64" height="64">
+<img src="icons/icon.svg" alt="" width="64" height="64">
 
 # Listiki
 
@@ -6,7 +6,7 @@
 
 It is a Chrome extension with no account, no server and no tracking.
 
-![The Listiki dashboard, with a list of directories, their cost and login, and a status for each](docs/dashboard.png)
+![The Listiki dashboard, with a list of directories, their cost and login, and a status for each](store/screenshot-2-dashboard.png)
 
 ## What it does
 
@@ -19,7 +19,7 @@ It is a Chrome extension with no account, no server and no tracking.
 
 Filled fields get a green outline. Fields that need you get an amber one, and the panel says why.
 
-![A test form with filled fields in green, and the maths question, password and terms box left for the user in amber](docs/form.png)
+![A test form with filled fields in green, and the maths question and terms box left for the user in amber](store/screenshot-1-form.png)
 
 *Screenshots use an invented product. The form is one of our local test pages.*
 
@@ -38,7 +38,7 @@ You need Chrome 116 or newer.
 1. Download this repository (**Code → Download ZIP**) and unzip it, or clone it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder that contains `manifest.json`.
-4. Click the Listiki icon to open the dashboard. Add your product, then go to **Directories** and press **Launch**.
+4. Click the Listiki icon to open the dashboard, and read and accept how your details are used. Add your product, then go to **Directories** and press **Launch**.
 
 Keep the folder: Chrome runs the extension from it. To update, replace the files and press the reload button on `chrome://extensions`. When new directories were added, Chrome may ask you to accept access to those sites.
 
@@ -69,6 +69,8 @@ Please open the submit page yourself first. Use `"unknown"` for a cost or login 
 
 ## Privacy
 
+The short version is below. The full text is in the [privacy policy](PRIVACY.md).
+
 - Your product details, images and tracker are stored in your browser (`chrome.storage.local`). Listiki does not send them to us or to anyone else, and has no analytics.
 - When a form is filled, that website can read what is in it, just as if you had typed it. Some sites save drafts before you press Submit.
 - Removing the extension deletes its data. Export your tracker first if you want to keep it.
@@ -92,6 +94,7 @@ There is no build step: it is plain JavaScript, HTML and CSS. Bug reports, wrong
 | `dashboard/` | The dashboard |
 | `data/` | The directory list |
 | `tests/` | Unit and browser tests |
+| `store/` | Chrome Web Store text and images |
 
 To run the tests you need Node.js 22 or newer and `openssl`:
 

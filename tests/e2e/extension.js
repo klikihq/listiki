@@ -1,4 +1,4 @@
-import { test as base, chromium } from '@playwright/test';
+import { test as base, chromium, expect } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:https';
@@ -49,6 +49,7 @@ export const test = base.extend({
   starter: [null, { option: true }],
   // Most tests use a short, fixed list so that they do not change when directories are added.
   shortList: [true, { option: true }],
+  agree: [true, { option: true }],
   folder: async ({}, use) => {
     const folder = await mkdtemp(join(tmpdir(), 'extension-test-'));
     await use(folder);
@@ -82,7 +83,7 @@ export const test = base.extend({
   worker: async ({ context }, use) => {
     await use(context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker'));
   },
-  page: async ({ context, worker }, use) => {
+  page: async ({ context, worker, agree }, use) => {
     const page = await context.newPage();
     page.problems = [];
     page.on('pageerror', (error) => page.problems.push(error.message));
@@ -91,7 +92,11 @@ export const test = base.extend({
       page.problems.push(message.text()));
     await page.goto(worker.url().replace('background.js', 'dashboard/index.html'));
     await page.locator('#rows tr').first().waitFor();
+    if (agree) {
+      await page.getByRole('button', { name: 'Agree and continue' }).click();
+      await expect(page.locator('#consent')).toBeHidden();
+    }
     await use(page);
   },
 });
-export { expect } from '@playwright/test';
+export { expect };
