@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Listiki",
+  "description": "Open source directory launcher. Save your product once, open launch directories and keep track of every listing.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": { "default_title": "Open Listiki" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://startupbuffer.com/*",
+    "https://www.launchingnext.com/*",
+    "https://www.saashub.com/*",
+    "https://www.uneed.best/*",
+    "https://fazier.com/*",
+    "https://peerpush.com/*",
+    "https://www.softwaresuggest.com/*",
+    "https://alternativeto.net/*",
+    "https://peerlist.io/*",
+    "https://www.producthunt.com/*"
+  ],
+  "optional_host_permissions": ["https://*/*"]
+}

@@ -1,0 +1,10 @@
+# Private product data: must never be committed
+starter-profile.json
+starter-*
+
+node_modules/
+test-results/
+playwright-report/
+*.zip
+.DS_Store
+.env*

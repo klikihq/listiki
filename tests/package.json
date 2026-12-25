@@ -1,0 +1,11 @@
+{
+  "name": "listiki-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test unit/*.test.js && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
