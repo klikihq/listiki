@@ -9,7 +9,9 @@
   const words = (text) => tidy(String(text ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\-[\].:]+/g, ' ')).toLowerCase();
 
   const PRODUCT = '(?:product|app|application|tool|start ?up|software|service|project|saas|website|site|listing|solution|launch)';
-  const NOT_OURS = /pricing (page|url|link)|video|demo\b|funding|revenue|\bmrr\b|problem|audience|team size|founded|\bdate\b|promo|coupon|discount|\boffer|hear about|referr|feature|\bwhy\b|\bhow\b|comment|message|\bnote|slug|user ?name|display name|feedback|question|testimonial|address|phone|\bzip\b|postal|\bblog\b|\bdocs?\b|documentation|\brss\b|app store|play store|affiliate|backlink|badge|changelog|\bsize\b|\bstage\b|job title|\brole\b/;
+  const NOT_OURS = /pricing (page|url|link)|video|demo\b|funding|revenue|\bmrr\b|problem|audience|team size|founded|\bdate\b|promo|coupon|discount|\boffer|hear about|referr|feature|\bwhy\b|\bhow\b|comment|message|\bnote|slug|user ?name|display name|feedback|question|testimonial|address|phone|\bzip\b|postal|\bblog\b|\bdocs?\b|documentation|\brss\b|app store|play store|affiliate|backlink|badge|changelog|\bsize\b|\bstage\b|job title|\brole\b|\b(starting|public) pric|pricing (explanation|details)|\bstore (url|link)\b|implementation|\bgeo\b/;
+  // Sites the product profile has no place for.
+  const OTHER_SITES = /discord|telegram|tik ?tok|reddit|mastodon|\bthreads\b|blue ?sky|pinterest|\bslack\b|calendly|product ?hunt|crunchbase|\bmedium (url|link|profile)\b/;
   const PERSONAL = /\b(your|founder|maker|personal|author|submitter)\b/;
 
   // First match wins, so the most specific come first.
@@ -17,12 +19,12 @@
     ['x', /\btwitter\b|\bx\.com\b|^x( \(?(url|link|handle|profile|account)\)?)?$/],
     ['linkedin', /linked ?in/], ['instagram', /instagram/], ['facebook', /facebook/],
     ['youtube', /you ?tube/], ['github', /git ?hub/],
-    ['email', /e-?mail/],
+    ['email', /email|\be[- ]mail/],
     ['firstName', /\b(first|given) name\b/], ['lastName', /\b(last|family) name\b|surname/],
     ['contactName', /\b(your|full|contact|founder|maker|submitter|author)('?s)?( full)? name\b|contact person|submitted by/],
     ['screenshot', /screen ?shots?|product images?|gallery/],
     ['logo', /\blogo\b|\bicon\b/],
-    ['productName', new RegExp(`\\b${PRODUCT}('?s)? (name|title)\\b|\\bname of (your|the) ${PRODUCT}\\b|\\bcompany or ${PRODUCT} name\\b`)],
+    ['productName', new RegExp(`\\b${PRODUCT}('?s)? (name|title)\\b|\\bname of ((your|the) )?${PRODUCT}\\b|\\bai agent name\\b|\\bcompany or ${PRODUCT} name\\b`)],
     ['tagline', /tag ?line|slogan|one[- ]?liner|\bheadline\b|catch ?phrase|(one|single) (line|sentence)|elevator pitch/],
     ['short', /(short|brief|quick) (\w+ )?(description|desc|summary|intro|pitch)|description \(?(short|brief)|\bsummary\b|meta description/],
     ['long', /description|\bdescribe\b/],
@@ -44,12 +46,14 @@
   function recognise(text) {
     const clean = tidy(words(text)
       .replace(/\([^)]*\)/g, ' ').replace(/[*:?]/g, ' ').replace(/\b(required|optional)\b/g, ' ')
-      .replace(/\b(e-?mail) address\b/g, '$1').replace(/\b(web|website|site|product|app) address\b/g, 'website')
+      .replace(/\be[- ]?mail address\b/g, 'email').replace(/\b(web|website|site|product|app) address\b/g, 'website')
       .replace(/^(enter|add|provide|what is|what's|upload)( (your|the|a))?\b/, ' '));
     if (!clean) return null;
     if (clean.length > 100) return UNSURE;
     const key = RULES.find(([, pattern]) => pattern.test(clean))?.[0] ?? null;
-    if (NOT_OURS.test(clean)) return UNSURE;
+    if (NOT_OURS.test(clean) || OTHER_SITES.test(clean)) return UNSURE;
+    // "X or LinkedIn" does not say which one it wants.
+    if (SOCIAL.includes(key) && /^x (or|and|\/) (?!twitter)/.test(clean)) return UNSURE;
     // "Your Twitter" is a person's profile, not the product's.
     if (SOCIAL.includes(key) && PERSONAL.test(words(text))) return UNSURE;
     if (key === 'url' && /pricing|logo|image|social|profile|privacy|terms|personal/.test(clean)) return UNSURE;
@@ -87,6 +91,9 @@
   }
   const lines = (text) => text.split('\n').map(tidy).filter(Boolean);
 
+  // Skips a step number such as "1".
+  const firstLine = (text) => text.find((line) => !/^\d+\.?$/.test(line)) ?? text[0];
+
   // Reads the text around a field that has no proper label.
   // label: a <label> just before it that is not linked to it. before: the closest plain text before it.
   function nearby(element) {
@@ -103,9 +110,9 @@
       if (alone) for (let item = node.nextSibling; item; item = item.nextSibling) hints.push(...lines(textOf(item)));
       if (before.length) {
         const label = before.find((item) => item.label);
-        const best = label ?? before.find((item) => recognise(item.text[0])) ?? before[0];
+        const best = label ?? before.find((item) => recognise(firstLine(item.text))) ?? before[0];
         const all = [...before.flatMap((item) => item.text), ...hints];
-        return { label: label?.text[0] ?? '', before: best.text[0], hints: all.join(' ').length > 600 ? best.text : all };
+        return { label: label ? firstLine(label.text) : '', before: firstLine(best.text), hints: all.join(' ').length > 600 ? best.text : all };
       }
       if (!alone) break;
     }

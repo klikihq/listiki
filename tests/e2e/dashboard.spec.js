@@ -127,3 +127,27 @@ test.describe('with a starter profile', () => {
     await expect(page.locator('#product-switch option')).toHaveText(['Starter product']);
   });
 });
+
+test.describe('with the full list', () => {
+  test.use({ shortList: false });
+  test('filter by category, select all shown, launch 10', async ({ page }) => {
+    const before = await openTabCount(page);
+    const all = JSON.parse(await readFile(new URL('../../data/directories.json', import.meta.url)));
+    const ai = all.filter((item) => item.category === 'AI directory');
+    await expect(page.locator('#rows tr')).toHaveCount(all.length);
+    await fillProduct(page);
+    await page.getByRole('tab', { name: 'Directories' }).click();
+    await page.getByLabel('Select all shown').check();
+    await page.getByLabel('Select all shown').uncheck();
+    await expect(page.locator('#launch')).toBeDisabled();
+    await page.getByLabel('Filter by category').selectOption('AI directory');
+    await expect(page.locator('#rows tr')).toHaveCount(ai.length);
+    await page.getByLabel('Select all shown').check();
+    await expect(page.locator('#launch-note')).toContainText(`${ai.length} selected and still to do.`);
+    await page.locator('#launch').click();
+    await expect.poll(async () => await openTabCount(page) - before).toBe(10);
+    const hosts = new Set(ai.map((item) => new URL(item.submitUrl).hostname));
+    for (const site of await sites(page)) expect(hosts).toContain(new URL(site.url).hostname);
+    expect(page.problems).toEqual([]);
+  });
+});

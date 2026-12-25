@@ -35,8 +35,10 @@ const entry = (directory) => entryFor(app.tracker, app.product.id, directory);
 function visible() {
   const search = byId('search').value.trim().toLowerCase();
   const status = byId('filter').value;
+  const category = byId('category').value;
   return app.directories.filter((item) =>
     (!status || entry(item).status === status) &&
+    (!category || item.category === category) &&
     `${item.name} ${item.note} ${item.category}`.toLowerCase().includes(search));
 }
 
@@ -49,6 +51,12 @@ function renderFilter() {
     ...STATUSES.map(({ id, label }) => el('option', { value: id }, `${label} (${count(id)})`)),
   );
   filter.value = value;
+
+  const category = byId('category');
+  const chosen = category.value;
+  const names = [...new Set(app.directories.map((item) => item.category).filter(Boolean))].sort();
+  category.replaceChildren(el('option', { value: '' }, 'All categories'), ...names.map((name) => el('option', { value: name }, name)));
+  category.value = names.includes(chosen) ? chosen : '';
 }
 
 function renderLaunch() {
@@ -150,6 +158,7 @@ export function setupDirectories(state) {
   byId('close-finished').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'closeFinished' }).catch(showError));
   byId('search').addEventListener('input', () => renderDirectories(app));
   byId('filter').addEventListener('change', () => renderDirectories(app));
+  byId('category').addEventListener('change', () => renderDirectories(app));
   byId('select-all').addEventListener('change', (event) =>
     updateEntries(app.store, app.product.id, visible().map((item) => item.id), { selected: event.target.checked }).catch(showError));
 

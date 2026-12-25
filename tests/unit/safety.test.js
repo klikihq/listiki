@@ -17,6 +17,8 @@ test('fields only the user may fill', () => {
   for (const text of ['what is 2+3', '2 + 3 =', 'what is 2+3?', 'seven plus two', '9 - 4 = ?', 'solve 3 x 4 =', 'captcha', 'are you human', 'password', 'enter the otp', 'verification code', 'card number', 'cvc', 'upi id']) {
     assert.ok(safety.userOnly({ text }), text);
   }
+  assert.equal(safety.userOnly({ type: 'email', text: 'your email no account, no password' }), '');
+  assert.ok(safety.userOnly({ type: 'text', text: 'email or password' }));
   for (const text of ['tagline 5-8 words', 'logo 512x512 px', 'email we never spam you', 'description', 'pinterest', '1200x630']) assert.equal(safety.userOnly({ text }), '', text);
 });
 
@@ -24,9 +26,11 @@ test('field names', () => {
   const cases = {
     'Startup Name *': 'productName', "What's the name of your product?": 'productName', product_name: 'productName', 'Website URL': 'url', 'Web address': 'url', websiteUrl: 'url',
     'Tagline (max 60 characters)': 'tagline', 'Short description of your website': 'short', 'Website description': 'long', 'Describe your product': 'long',
-    'Email address': 'email', 'Your name': 'contactName', 'Company name': 'company', 'Company or product name': 'productName', 'Twitter URL': 'x', 'Alternatives to': 'competitors',
+    'Email address': 'email', 'E-mail': 'email', 'E-mail address': 'email', 'Centercode Implementation URL': 'unsure', 'GEO description': 'unsure', 'Your name': 'contactName', 'Company name': 'company', 'Company or product name': 'productName', 'Twitter URL': 'x', 'Alternatives to': 'competitors',
     'Pricing model': 'pricing', Name: 'name',
     'Your Twitter': 'unsure', 'Demo video URL': 'unsure', 'Pricing page URL': 'unsure', Username: 'unsure', 'Founder LinkedIn': 'unsure', 'Phone number': 'unsure', 'How did you hear about us?': 'unsure',
+    'Discord URL': 'unsure', 'Product Hunt URL': 'unsure', 'Starting price': 'unsure', 'Pricing explanation': 'unsure', 'X or LinkedIn (optional)': 'unsure', 'Main app or store URL': 'unsure',
+    'Name of Tool *': 'productName', 'AI Agent Name *': 'productName', 'X (Twitter) URL': 'x', 'X / Twitter': 'x',
     Title: null, 'Favourite colour': null, 'input 34': null,
   };
   for (const [text, key] of Object.entries(cases)) assert.equal(detect.recognise(text), key, text);

@@ -19,7 +19,9 @@
   // Returns why only the user may deal with this field, or '' if it is safe to consider.
   // `text` is everything known about the field, in lower case.
   function userOnly({ type = '', autocomplete = '', text = '' }) {
-    if (type === 'password' || /password/.test(autocomplete) || PASSWORD.test(text)) return 'Password: yours to fill';
+    // Help text such as "no password needed" does not turn an email or address field into a password.
+    const password = PASSWORD.test(text) && !['email', 'url'].includes(type);
+    if (type === 'password' || /password/.test(autocomplete) || password) return 'Password: yours to fill';
     if (/one-time-code/.test(autocomplete) || OTP.test(text)) return 'Code: yours to fill';
     if (/(^|\s)cc-/.test(autocomplete) || PAYMENT.test(text)) return 'Payment: yours to fill';
     if (CAPTCHA.test(text) || SUM.test(text)) return 'Human check: yours to answer';

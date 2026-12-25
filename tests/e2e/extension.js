@@ -43,6 +43,8 @@ async function startSites(folder) {
 // Loads a copy of the extension without any private starter profile.
 export const test = base.extend({
   starter: [null, { option: true }],
+  // Most tests use a short, fixed list so that they do not change when directories are added.
+  shortList: [true, { option: true }],
   folder: async ({}, use) => {
     const folder = await mkdtemp(join(tmpdir(), 'extension-test-'));
     await use(folder);
@@ -54,10 +56,14 @@ export const test = base.extend({
     sites.server.closeAllConnections();
     sites.server.close();
   },
-  context: async ({ starter, folder, sites }, use) => {
+  context: async ({ starter, shortList, folder, sites }, use) => {
     const extension = join(folder, 'extension');
     for (const item of ['manifest.json', 'background.js', 'core', 'content', 'dashboard', 'data', 'icons']) {
       await cp(join(root, item), join(extension, item), { recursive: true });
+    }
+    if (shortList) {
+      const file = join(extension, 'data/directories.json');
+      await writeFile(file, JSON.stringify(JSON.parse(await readFile(file)).slice(0, 10)));
     }
     if (starter) await writeFile(join(extension, 'starter-profile.json'), JSON.stringify(starter));
     const context = await chromium.launchPersistentContext(join(folder, 'profile'), {

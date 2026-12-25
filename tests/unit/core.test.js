@@ -14,6 +14,8 @@ const directories = await json('data/directories.json');
 const manifest = await json('manifest.json');
 
 test('manifest repeats the name and covers every built-in directory', () => {
+  const origins = new Set(directories.map(({ submitUrl }) => `${new URL(submitUrl).origin}/*`));
+  assert.deepEqual(manifest.host_permissions.filter((host) => !origins.has(host)), [], 'access that no directory needs');
   assert.equal(manifest.name, APP_NAME);
   for (const { submitUrl } of directories) {
     assert.ok(manifest.host_permissions.includes(`${new URL(submitUrl).origin}/*`), submitUrl);
@@ -26,6 +28,15 @@ test('directory list is complete and has no duplicates', () => {
   assert.equal(new Set(directories.map((item) => item.id)).size, directories.length);
   assert.equal(new Set(directories.map((item) => urlKey(item.submitUrl))).size, directories.length);
   assert.equal(directories.find((item) => item.id === 'product-hunt').selectedByDefault, false);
+  for (const item of directories) {
+    assert.match(item.id, /^[a-z0-9-]+$/);
+    assert.ok(item.submitUrl.startsWith('https://') && item.name && item.category, item.id);
+    assert.ok(['free', 'freemium', 'paid', 'unknown'].includes(item.cost) && ['yes', 'no', 'unknown'].includes(item.login), item.id);
+    // null means the page could not be opened to check it.
+    assert.match(item.lastChecked ?? '2000-01-01', /^\d{4}-\d\d-\d\d$/);
+    // Sites that want a badge, and sites for AI tools only, are never chosen for the user.
+    if (/badge or link on your website/.test(item.note) || item.category === 'AI directory') assert.equal(item.selectedByDefault, false, item.id);
+  }
 });
 
 test('csv survives quotes, commas, line breaks and formulas', () => {
@@ -58,7 +69,7 @@ test('queue skips unselected and finished directories; slots never pass the limi
   await setStatus(store, 'p', 'fazier', 'live');
   const queue = launchQueue(directories, await store.get('tracker'), 'p').map((item) => item.id);
   assert.ok(!queue.includes('fazier') && !queue.includes('product-hunt'));
-  assert.equal(queue.length, directories.length - 2);
+  assert.equal(queue.length, directories.filter((item) => item.selectedByDefault !== false).length - 1);
   assert.equal(freeSlots(Array(MAX_OPEN_TABS + 3)), 0);
   await assert.rejects(async () => setStatus(store, 'p', 'fazier', 'nope'));
 });
