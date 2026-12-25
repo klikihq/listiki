@@ -172,6 +172,38 @@ test('React form keeps the values, and a logo is uploaded once', async ({ page, 
   expect(sites.submitted).toEqual([]);
 });
 
+test('upload boxes: clear ones are filled, unclear ones are left', async ({ page, context, worker, sites }) => {
+  const [tab] = await launch(page, context, 'Peerlist Launchpad');
+  const file = (on, id) => on.locator(`#${id}`).evaluate((node) => [...node.files].map(({ name }) => name));
+  expect(await file(tab, 'browse')).toEqual(['logo.png']);
+  expect(await file(tab, 'beside')).toEqual(['screen.png']);
+  for (const id of ['cover', 'press', 'plain', 'either', 'later']) expect(await file(tab, id), id).toEqual([]);
+  for (const id of ['cover', 'press', 'plain', 'either']) expect(await state(tab, id), id).toBe('needs');
+
+  const other = await context.newPage();
+  await other.goto('https://peerlist.io/launchpad?other');
+  await worker.evaluate(async () => {
+    const [target] = await chrome.tabs.query({ url: 'https://peerlist.io/*other' });
+    chrome.contextMenus.onClicked.dispatch({ menuItemId: 'fill', frameId: 0, pageUrl: target.url }, target);
+  });
+  await expect.poll(() => file(other, 'silent')).toEqual(['logo.png']);
+  expect(await file(other, 'both')).toEqual(['screen.png']);
+  expect(sites.submitted).toEqual([]);
+});
+
+test('Dropzone upload: filled once, when its step opens', async ({ page, context, sites }) => {
+  const [tab] = await launch(page, context, 'Product Hunt');
+  await expect(tab.locator('#website')).toHaveValue('https://fernwick.example/');
+  await expect(tab.locator('#got')).toHaveText('');
+  await tab.locator('#next').click();
+  await expect(tab.locator('#got')).toHaveText('screen.png');
+  await expect(tab.locator('#listiki-panel .filled')).toContainText('Screenshot');
+  await tab.getByRole('button', { name: 'Fill again' }).click();
+  await tab.waitForTimeout(600);
+  await expect(tab.locator('#got')).toHaveText('screen.png');
+  expect(sites.submitted).toEqual([]);
+});
+
 test('login page: waits, then fills once the user is back', async ({ page, context, sites }) => {
   const [tab] = await launch(page, context, 'PeerPush');
   await expect(tab.locator('#listiki-panel')).toContainText('Log in first');

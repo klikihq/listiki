@@ -13,7 +13,7 @@ const { resolve } = createRequire(import.meta.url);
 const page = (name) => join(root, 'tests/pages', `${name}.html`);
 const PAGES = {
   'fazier.com': 'simple', 'www.saashub.com': 'simple', 'extra.example': 'simple', 'startupbuffer.com': 'steps',
-  'www.uneed.best': 'react', 'www.launchingnext.com': 'traps', 'www.softwaresuggest.com': 'odd', 'alternativeto.net': 'rules',
+  'www.uneed.best': 'react', 'www.launchingnext.com': 'traps', 'www.softwaresuggest.com': 'odd', 'alternativeto.net': 'rules', 'peerlist.io': 'uploads', 'www.producthunt.com': 'dropzone',
 };
 const SCRIPTS = {
   '/react.js': join(dirname(resolve('react')), 'umd/react.production.min.js'),

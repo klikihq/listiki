@@ -1,0 +1,24 @@
+<!doctype html><title>Upload boxes seen on real sites</title>
+<style>.gone{display:none}.tiny{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style>
+<form id="main" method="post" action="/submitted">
+  <label>Product name <input id="name"></label>
+  <label>Website <input id="website" type="url"></label>
+  <!-- The label only says "Browse" -->
+  <div><label>Logo (PNG, JPG) *</label><div><p>Drag and drop your logo here</p><label for="browse">Browse files</label><input id="browse" class="gone" type="file" accept=".png,.jpg"></div></div>
+  <!-- Hidden in its own box, beside the button people press -->
+  <div><p>Screenshots / Gallery</p><div class="gone"><input id="beside" type="file" accept="image/*" multiple></div><button type="button">Add</button></div>
+  <!-- Hidden from screen readers, with no label at all -->
+  <div><p>Product logo <span>*</span></p><div><span>P</span><div><input id="silent" class="tiny" type="file" aria-hidden="true"><button type="button">Upload logo</button></div></div></div>
+  <div><label for="both">Featured image / Website screenshot</label><input id="both" type="file"></div>
+  <!-- Not clear, so left for the user -->
+  <div><label>Cover image <input id="cover" type="file"></label></div>
+  <div><label>Press kit <input id="press" name="logo_kit" type="file"></label></div>
+  <div><label>Upload image <input id="plain" type="file"></label></div>
+  <div><p>Logo or screenshot</p><label>Browse <input id="either" type="file"></label></div>
+  <button>Submit</button>
+</form>
+<section class="gone"><p>Logo</p><input id="later" type="file"></section>
+<script>
+  // One logo and one screenshot are added per page, so each kind of box gets its own turn.
+  for (const id of location.search ? ['browse', 'beside'] : ['silent', 'both']) document.getElementById(id).remove();
+</script>

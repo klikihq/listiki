@@ -1,0 +1,20 @@
+<!doctype html><title>Dropzone.js: the input is at the end of the page</title>
+<form id="main" method="post" action="/submitted">
+  <label>Startup name <input id="name"></label>
+  <label>Website <input id="website" type="url"></label>
+  <section id="step" hidden><h3>Screenshot</h3><div class="dropzone dz-clickable"><div class="dz-message">Drop a file here or click to upload</div></div></section>
+  <button type="button" id="next">Next</button>
+</form>
+<output id="got"></output>
+<script>
+  // Works like Dropzone.js: a fresh input takes the place of the old one after each file.
+  function add() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.className = 'dz-hidden-input';
+    input.style.cssText = 'visibility:hidden;position:absolute;top:0;left:0;height:0;width:0';
+    input.addEventListener('change', () => { document.querySelector('#got').textContent += input.files[0].name + ' '; input.remove(); add(); });
+    document.body.append(input);
+  }
+  add();
+  document.querySelector('#next').onclick = () => { document.querySelector('#step').hidden = false; };
+</script>
