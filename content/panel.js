@@ -6,20 +6,22 @@
   const CSS = `
     :host { all: initial; position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; }
     * { box-sizing: border-box; }
-    .box { width: 300px; max-height: min(520px, 80vh); display: flex; flex-direction: column; background: #fff; color: #17161c; border: 1px solid #d3d3dc; border-radius: 14px; box-shadow: 0 12px 36px #0003; font: 14px/1.4 system-ui, sans-serif; }
-    header { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 14px; border-bottom: 1px solid #e6e6ec; }
-    header b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    main { overflow: auto; padding: 12px 14px; }
-    p { margin: 0 0 8px; } h2 { font-size: 13px; margin: 0 0 4px; } ul { margin: 0 0 12px; padding: 0; list-style: none; }
-    li { padding: 3px 0 3px 12px; border-left: 3px solid; margin-bottom: 3px; overflow-wrap: anywhere; }
-    .filled li { border-color: #0a8f5a; } .needs li { border-color: #e08a00; } small { color: #5b5a66; display: block; }
-    footer { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid #e6e6ec; }
-    button { font: inherit; color: inherit; background: #fff; border: 1px solid #d3d3dc; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
-    button:hover { background: #f1f1f4; } button:focus-visible { outline: 2px solid #2f6bff; outline-offset: 1px; }
-    .main { grid-column: 1 / -1; background: #ff5a1f; border-color: #ff5a1f; font-weight: 650; } .main:hover { background: #ff6d38; }
-    .plain { border: 0; padding: 4px 8px; }
-    .copy { display: flex; gap: 8px; align-items: center; border: 0; padding: 4px 0; margin: 0; } .copy span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .copy button { padding: 3px 9px; font-size: 13px; }
+    .box { width: 300px; max-height: min(520px, 80vh); display: flex; flex-direction: column; background: #fff; color: #09090b; border: 1px solid #e4e4e7; border-radius: 12px; box-shadow: 0 12px 32px #0003; font: 14px/1.4 system-ui, sans-serif; }
+    header { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 16px; border-bottom: 1px solid #e4e4e7; }
+    header b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    main { overflow: auto; padding: 12px 16px; }
+    p { margin: 0 0 12px; color: #63636c; } h2 { font-size: 13px; font-weight: 600; margin: 0 0 4px; } ul { margin: 0 0 12px; padding: 0; list-style: none; }
+    li { position: relative; padding: 3px 0 3px 16px; overflow-wrap: anywhere; }
+    li::before { content: ""; position: absolute; left: 1px; top: 9px; width: 7px; height: 7px; border-radius: 9px; background: #10b981; }
+    .needs li::before { background: #f59e0b; } small { color: #63636c; display: block; }
+    footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid #e4e4e7; }
+    button { font: inherit; font-weight: 500; color: inherit; background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; min-height: 36px; padding: 6px 8px; box-shadow: 0 1px 2px #0000000d; cursor: pointer; transition: background-color .15s; }
+    button:hover { background: #f4f4f5; } button:focus-visible { outline: 1px solid #71717a; box-shadow: 0 0 0 3px #a1a1aa80; }
+    .main { grid-column: 1 / -1; background: #ff5a1f; border-color: transparent; font-weight: 600; } .main:hover { background: #f94d10; }
+    .main ~ button:last-child:nth-child(even) { grid-column: 1 / -1; }
+    .plain { border: 0; box-shadow: none; min-height: 28px; padding: 2px 8px; color: #63636c; }
+    .copy { display: flex; gap: 8px; align-items: center; padding: 4px 0; } .copy span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .copy b { font-weight: 600; }
+    .copy button { min-height: 28px; padding: 2px 10px; font-size: 13px; }
     [hidden] { display: none !important; }`;
 
   function make(tag, props = {}, ...children) {
