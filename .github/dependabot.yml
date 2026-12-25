@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /tests
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      test-tools:
+        patterns: ['*']
+    ignore:
+      # The test page uses React 18's ready-made browser files, which later versions do not have.
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']

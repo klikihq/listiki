@@ -1,0 +1,26 @@
+name: A form was filled wrongly
+description: A field was filled with the wrong thing, or not filled at all
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private details, such as your email or an unannounced product.
+  - type: input
+    id: site
+    attributes:
+      label: Directory
+      placeholder: Name or submit page address
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Field
+      description: The field's label on the page, and what the panel says about it
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true

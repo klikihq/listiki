@@ -1,0 +1,60 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only. Pull requests from forks get no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: No private or packaged files
+        run: |
+          if git ls-files | grep -Ei '(^|/)(starter-[^/]*|\.env[^/]*|[^/]*\.(zip|crx|pem|key))(/|$)'; then
+            echo "::error::These files must not be in the repository."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install test tools
+        working-directory: tests
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+
+      - name: Unit tests
+        working-directory: tests
+        run: node --test unit/*.test.js
+
+      - name: Browser tests
+        working-directory: tests
+        run: npx playwright test --reporter=list
+
+      - name: Build the extension package
+        run: git archive --format=zip -o listiki.zip HEAD manifest.json background.js core content dashboard data icons LICENSE
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: listiki-package
+          path: listiki.zip
+          if-no-files-found: error
+          retention-days: 30

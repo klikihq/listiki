@@ -22,6 +22,16 @@ test('manifest repeats the name and covers every built-in directory', () => {
   }
 });
 
+// A change here needs a good reason, new store answers and a new line in the README.
+test('the extension asks for no other access, and loads no outside code', async () => {
+  assert.deepEqual(manifest.permissions, ['storage', 'scripting', 'activeTab', 'contextMenus']);
+  assert.deepEqual(manifest.optional_host_permissions, ['https://*/*']);
+  for (const host of manifest.host_permissions) assert.match(host, /^https:\/\/[a-z0-9.-]+\.[a-z]+\/\*$/);
+  for (const key of ['content_scripts', 'externally_connectable', 'web_accessible_resources', 'content_security_policy', 'optional_permissions', 'update_url', 'key']) assert.ok(!(key in manifest), key);
+  const page = await readFile(new URL('../../dashboard/index.html', import.meta.url), 'utf8');
+  assert.deepEqual([...page.matchAll(/<(?:script|link|iframe|img)[^>]*(?:src|href)="([^"]+)"/g)].map(([, url]) => url).filter((url) => /^(https?:)?\/\//.test(url)), []);
+});
+
 test('directory list is complete and has no duplicates', () => {
   const keys = ['id', 'name', 'submitUrl', 'cost', 'login', 'category', 'note', 'lastChecked'];
   for (const item of directories) for (const key of keys) assert.ok(key in item, `${item.id}.${key}`);

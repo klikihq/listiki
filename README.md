@@ -2,6 +2,8 @@
 
 # Listiki
 
+[![Test](https://github.com/klikihq/listiki/actions/workflows/test.yml/badge.svg)](https://github.com/klikihq/listiki/actions/workflows/test.yml)
+
 **Open source directory launcher.** Save your product once, choose launch directories, and press Launch. Listiki opens their submit pages and fills in the forms. You check each one and submit it yourself.
 
 It is a Chrome extension with no account, no server and no tracking.
@@ -106,6 +108,8 @@ npm test
 ```
 
 The browser tests use local pages that stand in for the real sites. **They never open or submit to a real directory**, so please don't add tests that do. Real sites change, so a passing test does not prove that a particular site still fills correctly.
+
+Found a security problem? Please [report it privately](SECURITY.md).
 
 ## Licence
 

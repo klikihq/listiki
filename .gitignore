@@ -8,3 +8,6 @@ playwright-report/
 *.zip
 .DS_Store
 .env*
+*.crx
+*.pem
+*.key
