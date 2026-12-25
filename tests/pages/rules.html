@@ -1,0 +1,36 @@
+<!doctype html><title>Harder versions of every rule</title>
+<form id="main" action="/submitted">
+  <label>Product name <input id="name"></label>
+  <label>Website <input id="website" type="url"></label>
+  <label>Tagline <input id="tagline"></label>
+  <label>Description <textarea id="about"></textarea></label>
+
+  <label>Prove you are human: seven plus two <input id="words"></label>
+  <label>Website <input id="hint" type="text" placeholder="4 x 3 = ?"></label>
+  <label>Answer <input id="answer" name="captcha_answer"></label>
+  <iframe id="frame" title="Check" src="https://captcha.example/recaptcha/frame" width="300" height="80"></iframe>
+
+  <label>Name <input id="new-pass" autocomplete="new-password"></label>
+  <label>Email <input id="code" autocomplete="one-time-code"></label>
+  <fieldset><legend>Enter the 6-digit verification code</legend><input class="digit" maxlength="1"><input class="digit" maxlength="1"><input class="digit" maxlength="1"></fieldset>
+  <label>Name <input id="card-name" autocomplete="cc-name"></label>
+  <label>Company <input id="card" autocomplete="section-pay cc-number"></label>
+  <label>Billing email <input id="billing" type="email"></label>
+
+  <label><input id="terms" type="checkbox" required> I accept the terms</label>
+  <label><input id="privacy" type="checkbox"> I have read the privacy policy</label>
+  <label><input id="ticked" type="checkbox" checked> Show my country</label>
+  <div id="switch" role="switch" aria-checked="false" tabindex="0">Send me product updates</div>
+  <label>Email for our weekly digest <input id="digest" type="email"></label>
+  <label>Search categories <input id="search"></label>
+  <label>Favourite project <input id="unknown"></label>
+  <button>Submit</button>
+</form>
+<div><p>Stay in the loop</p><input id="footer-email" type="email" placeholder="Email address"><button type="button">Subscribe</button></div>
+<script>
+  // Notes anything that acts like a click, a key press or a submission.
+  window.acted = [];
+  for (const type of ['click', 'submit', 'keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown']) {
+    addEventListener(type, (event) => window.acted.push(`${type} ${event.target.id || event.target.tagName}`), true);
+  }
+</script>

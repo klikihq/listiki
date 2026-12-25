@@ -85,6 +85,53 @@ test('every "must never" rule', async ({ page, context, sites }) => {
   await check();
 });
 
+const HARD = ['words', 'hint', 'answer', 'new-pass', 'code', 'card-name', 'card', 'billing', 'digest', 'search', 'unknown', 'footer-email'];
+async function checkHardRules(tab, sites) {
+  for (const id of HARD) await expect(tab.locator(`#${id}`), id).toHaveValue('');
+  for (const box of await tab.locator('.digit').all()) await expect(box).toHaveValue('');
+  for (const id of ['terms', 'privacy']) await expect(tab.locator(`#${id}`)).not.toBeChecked();
+  await expect(tab.locator('#ticked')).toBeChecked();
+  await expect(tab.locator('#switch')).toHaveAttribute('aria-checked', 'false');
+  expect(sites.submitted).toEqual([]);
+}
+
+test('harder versions of every "must never" rule', async ({ page, context, sites }) => {
+  const [tab] = await launch(page, context, 'AlternativeTo');
+  await expect(tab.locator('#website')).toHaveValue('https://fernwick.example/');
+  await checkHardRules(tab, sites);
+  for (const id of ['words', 'hint', 'answer', 'new-pass', 'code', 'card-name', 'card', 'billing', 'unknown']) expect(await state(tab, id), id).toBe('needs');
+  await expect(tab.locator('#listiki-panel')).toContainText('CAPTCHA');
+  expect(await tab.evaluate(() => window.acted)).toEqual([]);
+  await tab.getByRole('button', { name: 'Fill again' }).click();
+  await tab.waitForTimeout(500);
+  await checkHardRules(tab, sites);
+});
+
+test('text typed before filling starts is kept', async ({ page, context, worker, sites }) => {
+  const tab = await context.newPage();
+  await tab.goto('https://fazier.com/submit');
+  await tab.locator('#site').fill('https://typed-by-hand.example/');
+  await tab.locator('#line').fill('My own line');
+  await worker.evaluate(async () => {
+    const [target] = await chrome.tabs.query({ url: 'https://fazier.com/*' });
+    chrome.contextMenus.onClicked.dispatch({ menuItemId: 'fill', frameId: 0, pageUrl: target.url }, target);
+  });
+  await expect(tab.getByLabel('Startup name')).toHaveValue('Fernwick Notes');
+  await expect(tab.locator('#site')).toHaveValue('https://typed-by-hand.example/');
+  await expect(tab.locator('#line')).toHaveValue('My own line');
+  expect(sites.submitted).toEqual([]);
+});
+
+test('product details are never sent anywhere, and only launched sites are opened', async ({ page, context, sites }) => {
+  await launch(page, context, 'Fazier', 'AlternativeTo');
+  await page.waitForTimeout(1000);
+  expect(sites.requests.length).toBeGreaterThan(0);
+  expect(sites.requests.filter(({ text }) => /fernwick|robin vale/i.test(text))).toEqual([]);
+  // Chrome itself calls Google in the background. Nothing else may be contacted.
+  const hosts = new Set(sites.requests.map(({ hostname }) => hostname).filter((name) => !/(^|\.)(google|googleapis|gvt1|gstatic)\.com$/.test(name)));
+  expect([...hosts].sort()).toEqual(['alternativeto.net', 'captcha.example', 'fazier.com']);
+});
+
 test('three steps: fills fields as they appear', async ({ page, context, sites }) => {
   const [tab] = await launch(page, context, 'Startup Buffer');
   await expect(tab.locator('#name')).toHaveValue('Fernwick Notes');

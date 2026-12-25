@@ -13,7 +13,7 @@ const { resolve } = createRequire(import.meta.url);
 const page = (name) => join(root, 'tests/pages', `${name}.html`);
 const PAGES = {
   'fazier.com': 'simple', 'www.saashub.com': 'simple', 'extra.example': 'simple', 'startupbuffer.com': 'steps',
-  'www.uneed.best': 'react', 'www.launchingnext.com': 'traps', 'www.softwaresuggest.com': 'odd',
+  'www.uneed.best': 'react', 'www.launchingnext.com': 'traps', 'www.softwaresuggest.com': 'odd', 'alternativeto.net': 'rules',
 };
 const SCRIPTS = {
   '/react.js': join(dirname(resolve('react')), 'umd/react.production.min.js'),
@@ -21,14 +21,18 @@ const SCRIPTS = {
 };
 
 // Stands in for every website: the browser is told that all names live here,
-// so no real site is ever contacted. Anything a page submits is recorded.
+// so no real site is ever contacted. Every request is recorded, and anything submitted.
 async function startSites(folder) {
   await promisify(execFile)('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost',
     '-keyout', join(folder, 'key.pem'), '-out', join(folder, 'cert.pem')]);
   const submitted = [];
+  const requests = [];
   const server = createServer({ key: await readFile(join(folder, 'key.pem')), cert: await readFile(join(folder, 'cert.pem')) }, async (request, response) => {
     const { hostname, pathname, search } = new URL(request.url, `https://${request.headers.host}`);
-    if (request.method === 'POST') submitted.push(hostname + pathname);
+    let body = '';
+    for await (const part of request) body += part;
+    requests.push({ hostname, text: decodeURIComponent(request.url) + JSON.stringify(request.headers) + body });
+    if (request.method === 'POST' || pathname === '/submitted') submitted.push(hostname + pathname);
     if (hostname === 'peerpush.com' && pathname === '/submit' && !search) return response.writeHead(302, { location: '/login' }).end();
     const file = SCRIPTS[pathname] ?? (hostname === 'peerpush.com' ? page(pathname === '/login' ? 'login' : 'simple') : PAGES[hostname] && page(PAGES[hostname]));
     response.setHeader('content-type', SCRIPTS[pathname] ? 'text/javascript' : 'text/html; charset=utf-8');
@@ -37,7 +41,7 @@ async function startSites(folder) {
     response.end(file ? await readFile(file) : '<title>Test page</title>');
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  return { server, submitted, port: server.address().port };
+  return { server, submitted, requests, port: server.address().port };
 }
 
 // Loads a copy of the extension without any private starter profile.
