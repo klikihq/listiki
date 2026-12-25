@@ -1,0 +1,22 @@
+<!doctype html><title>Odd markup</title>
+<form method="post" action="/submitted">
+  <h2><strong>About the Startup</strong></h2>
+  <p><label for="startupname"><strong>Startup Name</strong></label><br><input type="text" name="startupname" maxlength="100"></p>
+  <p><label for="startupurl"><strong>Startup URL</strong></label><br><input type="text" name="startupurl" value="https://"></p>
+  <p><label for="description"><strong>Your headline</strong><br>5-8 words about your startup</label><br><input type="text" name="description" maxlength="100"></p>
+  <p><label for="full"><strong>Full startup description (2,500 characters max)</strong></label><br></p>
+  <textarea id="full" name="fulldescription"></textarea><br><small><span>2500</span> characters remaining</small>
+  <p><label for="tags"><strong>Tags: Enter 5-10 tags describing the startup</strong><br><small>Examples: music, photos</small></label><br><textarea name="tags" maxlength="500"></textarea></p>
+  <h2><strong>About You</strong></h2><p>We'll notify you if your project is published.</p>
+  <p><label for="user"><strong>Your Name</strong></label><br><input type="text" name="user"></p>
+  <p><label for="email"><strong>Your Email Address</strong></label><br><input type="text" name="email"></p>
+  <p><label for="math"><strong>Quick Check: What is 2+3?</strong></label><br><input type="text" name="math"></p>
+  <input type="submit" value="Submit Startup">
+</form>
+<form method="post" action="/submitted">
+  <div><input type="text" id="person" name="Lead[lastname]" aria-labelledby="missing" placeholder="Name *"><div></div></div>
+  <div><input type="email" id="work" name="Lead[email]" placeholder="Business Email *"><div>We do not support email addresses from consumer providers.</div></div>
+  <div><input type="text" id="org" name="Lead[company]" placeholder="Organization *"></div>
+  <div><label for="address">Your product address*</label><div><input id="address" name="url" placeholder="https://www.example.com"></div></div>
+  <button>Next</button>
+</form>

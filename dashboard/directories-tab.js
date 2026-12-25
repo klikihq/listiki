@@ -1,7 +1,7 @@
 import { MAX_OPEN_TABS, STATUSES } from '../core/config.js';
 import { cleanUrl, originPattern } from '../core/url.js';
 import { addDirectories, parseImport, removeDirectory } from '../core/directories.js';
-import { entryFor, freeSlots, launchQueue, setStatus, trackerCsv, updateEntries } from '../core/tracker.js';
+import { entryFor, finishedTabs, freeSlots, launchQueue, setStatus, trackerCsv, updateEntries } from '../core/tracker.js';
 import { byId, el, toast } from './dom.js';
 
 const COST_LABELS = { free: 'Free', freemium: 'Free + paid', paid: 'Paid', unknown: 'Cost not verified' };
@@ -58,6 +58,9 @@ function renderLaunch() {
   const button = byId('launch');
   button.disabled = launching || count === 0;
   button.textContent = launching ? 'Opening…' : count ? `Launch next ${count}` : 'Launch';
+  const finished = finishedTabs(app.openTabs, app.tracker).length;
+  byId('close-finished').hidden = !finished;
+  byId('close-finished').textContent = `Close ${finished} finished ${finished === 1 ? 'tab' : 'tabs'}`;
   byId('launch-note').textContent =
     !waiting ? 'Nothing left to launch. Select a directory that is marked To do.'
     : !slots ? `${MAX_OPEN_TABS} tabs are open. Close some to launch more.`
@@ -144,6 +147,7 @@ function report({ added, duplicates, invalid }) {
 export function setupDirectories(state) {
   app = state;
   byId('launch').addEventListener('click', launch);
+  byId('close-finished').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'closeFinished' }).catch(showError));
   byId('search').addEventListener('input', () => renderDirectories(app));
   byId('filter').addEventListener('change', () => renderDirectories(app));
   byId('select-all').addEventListener('change', (event) =>

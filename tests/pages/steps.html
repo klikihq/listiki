@@ -1,0 +1,16 @@
+<!doctype html><title>Three steps</title>
+<style>.step{display:none}.step.on{display:block}</style>
+<form method="post" action="/submitted">
+  <div class="step on"><label>Product name <input id="name"></label><label>Website <input id="url"></label><button type="button" data-to="1">Next</button></div>
+  <div class="step"><label>Tagline <input id="tagline"></label><label>Description <textarea id="description"></textarea></label><button type="button" data-to="2">Next</button></div>
+  <div class="step" id="last"></div>
+</form>
+<script>
+  const steps = document.querySelectorAll('.step');
+  document.querySelectorAll('[data-to]').forEach((button) => button.addEventListener('click', () => {
+    steps.forEach((step, i) => step.classList.toggle('on', i === Number(button.dataset.to)));
+    if (button.dataset.to === '2') setTimeout(() => {
+      document.querySelector('#last').innerHTML = '<label>Screenshot <input id="shot" type="file"></label><label>Competitors <input id="rivals"></label><button>Submit</button>';
+    }, 200);
+  }));
+</script>

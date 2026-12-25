@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Listiki",
-  "description": "Open source directory launcher. Save your product once, open launch directories and keep track of every listing.",
+  "description": "Open source directory launcher. Fills launch directory forms with your product. You review and submit.",
   "version": "0.1.0",
   "minimum_chrome_version": "116",
   "icons": {
@@ -11,7 +11,7 @@
   },
   "action": { "default_title": "Open Listiki" },
   "background": { "service_worker": "background.js", "type": "module" },
-  "permissions": ["storage"],
+  "permissions": ["storage", "scripting", "activeTab", "contextMenus"],
   "host_permissions": [
     "https://startupbuffer.com/*",
     "https://www.launchingnext.com/*",

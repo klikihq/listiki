@@ -1,0 +1,18 @@
+<!doctype html><title>Simple form</title>
+<h1>Submit your startup</h1>
+<form method="post" action="/submitted">
+  <p><label>Startup name * <input name="n1" required></label></p>
+  <p><label for="site">Website URL</label> <input id="site" type="url" required></p>
+  <p><label for="line">Tagline</label> <input id="line"> <small>5-8 words</small></p>
+  <p><label>Short description <input id="brief" maxlength="100"></label></p>
+  <p><label for="about">Description</label><textarea id="about"></textarea><small>Maximum 200 characters</small></p>
+  <p><label>Tags (up to 3 tags) <input id="tags"></label></p>
+  <p><label>Category <select id="category"><option value="">Select a category</option><option value="1">Games</option><option value="2">Productivity</option></select></label></p>
+  <p><label>Pricing <select id="pricing"><option>Choose one</option><option>Free</option><option>Free &amp; Paid</option></select></label></p>
+  <p><label>Country <select id="country"><option value="us" selected>United States</option><option value="nz">New Zealand</option></select></label></p>
+  <p><label>Twitter handle <input id="twitter" placeholder="@name"></label></p>
+  <p><label for="logo">Logo (max 1 MB)</label><input id="logo" type="file" accept="image/png"></p>
+  <div><label for="shot" style="border:1px dashed">Screenshot</label><input id="shot" type="file" accept="image/*" style="display:none"></div>
+  <p><label>Your name <input id="person"></label> <label>Email <input id="email" type="email"></label></p>
+  <button>Submit</button>
+</form>

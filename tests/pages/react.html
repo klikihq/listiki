@@ -1,0 +1,18 @@
+<!doctype html><title>React form</title><div id="root"></div>
+<script src="/react.js"></script><script src="/react-dom.js"></script>
+<script>
+  const h = React.createElement;
+  function Form() {
+    const [state, set] = React.useState({ name: '', website: '', tagline: '', pricing: '', files: 0 });
+    const on = (key) => ({ value: state[key], onChange: (event) => { const { value } = event.target; set((old) => ({ ...old, [key]: value })); } });
+    return h('div', null,
+      h('div', null, h('span', null, 'Product name'), h('div', null, h('input', { id: 'r1', ...on('name') }))),
+      h('div', null, h('span', null, 'Website'), h('input', { id: 'r2', placeholder: 'https://', ...on('website') })),
+      h('input', { id: 'r3', 'aria-label': 'Tagline', ...on('tagline') }),
+      h('label', null, 'Pricing model', h('select', { id: 'r4', ...on('pricing') }, h('option', { value: '' }, 'Pick'), h('option', { value: 'fm' }, 'Freemium'))),
+      h('label', null, 'Logo', h('input', { type: 'file', id: 'r5', onChange: (event) => { const { length } = event.target.files; event.target.value = ''; if (length) set((old) => ({ ...old, files: old.files + 1 })); } })),
+      h('pre', { id: 'state' }, JSON.stringify(state)),
+      h('button', { onClick: () => fetch('/submitted', { method: 'POST' }) }, 'Submit'));
+  }
+  ReactDOM.createRoot(document.querySelector('#root')).render(h(Form));
+</script>

@@ -1,31 +1,73 @@
 import { test as base, chromium } from '@playwright/test';
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:https';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const { resolve } = createRequire(import.meta.url);
+const page = (name) => join(root, 'tests/pages', `${name}.html`);
+const PAGES = {
+  'fazier.com': 'simple', 'www.saashub.com': 'simple', 'extra.example': 'simple', 'startupbuffer.com': 'steps',
+  'www.uneed.best': 'react', 'www.launchingnext.com': 'traps', 'www.softwaresuggest.com': 'odd',
+};
+const SCRIPTS = {
+  '/react.js': join(dirname(resolve('react')), 'umd/react.production.min.js'),
+  '/react-dom.js': join(dirname(resolve('react-dom')), 'umd/react-dom.production.min.js'),
+};
+
+// Stands in for every website: the browser is told that all names live here,
+// so no real site is ever contacted. Anything a page submits is recorded.
+async function startSites(folder) {
+  await promisify(execFile)('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost',
+    '-keyout', join(folder, 'key.pem'), '-out', join(folder, 'cert.pem')]);
+  const submitted = [];
+  const server = createServer({ key: await readFile(join(folder, 'key.pem')), cert: await readFile(join(folder, 'cert.pem')) }, async (request, response) => {
+    const { hostname, pathname, search } = new URL(request.url, `https://${request.headers.host}`);
+    if (request.method === 'POST') submitted.push(hostname + pathname);
+    if (hostname === 'peerpush.com' && pathname === '/submit' && !search) return response.writeHead(302, { location: '/login' }).end();
+    const file = SCRIPTS[pathname] ?? (hostname === 'peerpush.com' ? page(pathname === '/login' ? 'login' : 'simple') : PAGES[hostname] && page(PAGES[hostname]));
+    response.setHeader('content-type', SCRIPTS[pathname] ? 'text/javascript' : 'text/html; charset=utf-8');
+    // A strict policy, as on many real sites. Listiki must work under it.
+    if (hostname === 'fazier.com') response.setHeader('content-security-policy', "default-src 'none'; form-action 'self'");
+    response.end(file ? await readFile(file) : '<title>Test page</title>');
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return { server, submitted, port: server.address().port };
+}
 
 // Loads a copy of the extension without any private starter profile.
-// Every web request gets a blank local answer, so no real site is ever contacted.
 export const test = base.extend({
   starter: [null, { option: true }],
-  context: async ({ starter }, use) => {
+  folder: async ({}, use) => {
     const folder = await mkdtemp(join(tmpdir(), 'extension-test-'));
+    await use(folder);
+    await rm(folder, { recursive: true, force: true });
+  },
+  sites: async ({ folder }, use) => {
+    const sites = await startSites(folder);
+    await use(sites);
+    sites.server.closeAllConnections();
+    sites.server.close();
+  },
+  context: async ({ starter, folder, sites }, use) => {
     const extension = join(folder, 'extension');
-    for (const item of ['manifest.json', 'background.js', 'core', 'dashboard', 'data', 'icons']) {
+    for (const item of ['manifest.json', 'background.js', 'core', 'content', 'dashboard', 'data', 'icons']) {
       await cp(join(root, item), join(extension, item), { recursive: true });
     }
     if (starter) await writeFile(join(extension, 'starter-profile.json'), JSON.stringify(starter));
     const context = await chromium.launchPersistentContext(join(folder, 'profile'), {
       channel: 'chromium',
-      args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, '--host-resolver-rules=MAP * ~NOTFOUND'],
+      args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`,
+        `--host-resolver-rules=MAP * 127.0.0.1:${sites.port}`, '--ignore-certificate-errors'],
       viewport: { width: 1200, height: 900 },
     });
-    await context.route(/^https?:/, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Test page</title>' }));
     await use(context);
     await context.close();
-    await rm(folder, { recursive: true, force: true });
   },
   worker: async ({ context }, use) => {
     await use(context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker'));
@@ -34,7 +76,9 @@ export const test = base.extend({
     const page = await context.newPage();
     page.problems = [];
     page.on('pageerror', (error) => page.problems.push(error.message));
-    page.on('console', (message) => message.type() === 'error' && page.problems.push(message.text()));
+    page.on('console', (message) => message.type() === 'error' &&
+      !message.text().includes('ERR_FILE_NOT_FOUND') && // no starter profile: expected
+      page.problems.push(message.text()));
     await page.goto(worker.url().replace('background.js', 'dashboard/index.html'));
     await page.locator('#rows tr').first().waitFor();
     await use(page);

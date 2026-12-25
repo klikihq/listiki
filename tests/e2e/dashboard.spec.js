@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from './extension.js';
 
-// Asks Chrome which site tabs exist. The sites are blocked, so the pages themselves show errors.
+// Asks Chrome which site tabs exist.
 const sites = (page) => page.evaluate(async () =>
   (await chrome.tabs.query({})).filter((tab) => /^https:/.test(tab.pendingUrl || tab.url)).map(({ id, url }) => ({ id, url })));
 const openTabCount = (page) => page.evaluate(async () => (await chrome.tabs.query({})).length);

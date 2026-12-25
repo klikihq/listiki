@@ -20,3 +20,13 @@ export function urlKey(value) {
 }
 
 export const originPattern = (value) => `https://${new URL(value).hostname}/*`;
+
+// True for the same site, with or without www or a subdomain.
+export function sameSite(a, b) {
+  const host = (value) => new URL(value).hostname.replace(/^www\./, '');
+  try {
+    return new URL(a).protocol === 'https:' && (host(a) === host(b) || host(a).endsWith(`.${host(b)}`));
+  } catch {
+    return false;
+  }
+}

@@ -37,6 +37,10 @@ export const launchQueue = (directories, tracker, productId) =>
 
 export const freeSlots = (openTabs) => Math.max(0, MAX_OPEN_TABS - openTabs.length);
 
+// Open tabs the user is done with.
+export const finishedTabs = (openTabs, tracker) =>
+  openTabs.filter((tab) => !['opened', 'todo', undefined].includes(tracker[tab.productId]?.[tab.directoryId]?.status));
+
 export function trackerCsv(directories, tracker, product) {
   const columns = ['product', 'directory', 'submitUrl', 'cost', 'login', 'category', 'status',
     'listingUrl', 'textVersion', 'openedAt', 'submittedAt', 'updatedAt', 'note'];
